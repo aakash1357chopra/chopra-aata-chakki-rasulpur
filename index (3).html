@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chopra Aatta Chakki | Hisab Kitab</title>
+<style>
+:root{--green:#176b45;--dark:#123c2c;--bg:#f3f7f4;--line:#dce7df}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:#183329}
+header{background:linear-gradient(120deg,var(--dark),#218354);color:white;padding:22px 16px}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:4px 0;font-size:14px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #173c2c0a}
+h2{font-size:19px;margin:0 0 14px;color:var(--dark)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:8px;background:#fff}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e6f1ea;color:var(--dark)}button.danger{background:#b83333}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#f0f7f2;padding:13px;border-radius:10px}.stat small{color:#557064}.stat strong{display:block;font-size:21px;margin-top:5px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:850px}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}th{background:#eef5ef}.tablewrap{overflow:auto}
+.hidden{display:none}.muted{color:#60746a;font-size:13px}.status{padding:10px;border-radius:8px;background:#f0f7f2;margin-bottom:12px}
+@media(max-width:600px){header h1{font-size:21px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>चोपड़ा आटा चक्की</h1><p>Village Rasulpur, Near Anaj Mandi, PIN 133204</p><p>संपर्क: 9671478510, 9671603495</p></header>
+<main>
+<section class="panel" id="loginPanel">
+<h2>Google / Gmail से लॉगिन</h2>
+<p class="muted">लॉगिन करने के बाद आपका हिसाब आपके Google खाते के साथ ऑनलाइन सेव रहेगा।</p>
+<button id="loginBtn">Google से Login करें</button>
+<p id="loginMsg" class="muted"></p>
+</section>
+<div id="app" class="hidden">
+<section class="panel">
+<div class="status">लॉगिन: <b id="userEmail"></b> <button class="secondary" id="logoutBtn" style="float:right;padding:7px 10px">Logout</button></div>
+<h2>नया ग्राहक हिसाब जोड़ें</h2>
+<form id="entryForm">
+<div class="grid">
+<div><label>ग्राहक का नाम</label><input id="customer" required placeholder="ग्राहक का नाम"></div>
+<div><label>तारीख</label><input id="date" type="date" required></div>
+<div><label>अनाज / सामान</label><select id="item"><option>गेहूं</option><option>मक्का</option><option>कंकी</option><option>पल्स</option><option>कम्‍मू</option><option>चावल</option><option>दाना</option><option>खल</option><option>अन्य</option></select></div>
+<div><label>वजन (किलो)</label><input id="weight" type="number" min="0" step="0.01" required placeholder="जैसे 50"></div>
+<div><label>रेट / किलो (₹)</label><input id="rate" type="number" min="0" step="0.01" required placeholder="ग्राहक से लेने का रेट"></div>
+<div><label>लागत / किलो (₹)</label><input id="cost" type="number" min="0" step="0.01" value="0" placeholder="खरीद / लागत रेट"></div>
+<div><label>नोट (वैकल्पिक)</label><input id="note" placeholder="कोई जानकारी"></div>
+</div>
+<p class="muted">कुल रकम = वजन × रेट। लाभ / हानि = (रेट − लागत) × वजन।</p>
+<div class="actions"><button type="submit">हिसाब सेव करें</button><button type="reset" class="secondary">फॉर्म साफ करें</button></div>
+</form>
+</section>
+<section class="panel">
+<h2>रिपोर्ट देखें</h2>
+<div class="grid">
+<div><label>रिपोर्ट का प्रकार</label><select id="period"><option value="day">आज / तारीख</option><option value="week">इस सप्ताह</option><option value="month" selected>इस महीने</option><option value="year">इस साल</option><option value="all">सारा रिकॉर्ड</option></select></div>
+<div><label>तारीख चुनें (दिन / सप्ताह / माह / साल का आधार)</label><input id="reportDate" type="date"></div>
+</div>
+<div class="cards" style="margin-top:14px">
+<div class="stat"><small>कुल वजन</small><strong id="sumWeight">0 kg</strong></div>
+<div class="stat"><small>कुल बिक्री / रकम</small><strong id="sumSales">₹0</strong></div>
+<div class="stat"><small>कुल लागत</small><strong id="sumCost">₹0</strong></div>
+<div class="stat"><small>लाभ / हानि</small><strong id="sumProfit">₹0</strong></div>
+<div class="stat"><small>कुल एंट्री</small><strong id="sumCount">0</strong></div>
+</div>
+<div class="actions"><button class="secondary" id="csvBtn">रिपोर्ट CSV डाउनलोड</button><button class="secondary" id="emailBtn">Gmail में रिपोर्ट भेजें</button></div>
+</section>
+<section class="panel">
+<h2>सेव किया हुआ हिसाब</h2>
+<div class="tablewrap"><table><thead><tr><th>तारीख</th><th>ग्राहक</th><th>सामान</th><th>वजन</th><th>रेट/kg</th><th>कुल रकम</th><th>लागत</th><th>लाभ/हानि</th><th>नोट</th><th>काम</th></tr></thead><tbody id="rows"><tr><td colspan="10">डेटा लोड हो रहा है...</td></tr></tbody></table></div>
+<p class="muted">डेटा आपके लॉगिन किए हुए Google खाते के निजी रिकॉर्ड में सेव होता है। CSV डाउनलोड करके बैकअप भी रखें।</p>
+</section>
+</div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase Console से अपनी असली config यहां भरें:
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const $ = id => document.getElementById(id);
+const loginPanel=$("loginPanel"), appBox=$("app");
+let auth, db, currentUser=null, records=[];
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dateToday=()=>new Date().toISOString().slice(0,10);
+$("date").value=dateToday(); $("reportDate").value=dateToday();
+
+function configured(){return firebaseConfig.apiKey!=="YOUR_API_KEY" && firebaseConfig.projectId!=="YOUR_PROJECT_ID";}
+if(!configured()){
+ $("loginMsg").textContent="पहले Firebase Console में प्रोजेक्ट बनाकर ऊपर firebaseConfig की 6 वैल्यू भरें। सेटअप निर्देश HTML फाइल के साथ दिए गए हैं।";
+ $("loginBtn").disabled=true;
+}else{
+ const fb=initializeApp(firebaseConfig); auth=getAuth(fb); db=getFirestore(fb);
+ $("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert("Login नहीं हुआ: "+e.message)}};
+ $("logoutBtn").onclick=()=>signOut(auth);
+ onAuthStateChanged(auth,async user=>{
+  currentUser=user;
+  loginPanel.classList.toggle("hidden",!!user); appBox.classList.toggle("hidden",!user);
+  if(user){$("userEmail").textContent=user.email||"";await loadRecords();}
+ });
+}
+async function loadRecords(){
+ const q=query(collection(db,"users",currentUser.uid,"entries"),orderBy("date","desc"));
+ const snap=await getDocs(q); records=snap.docs.map(d=>({id:d.id,...d.data()})); render();
+}
+$("entryForm").addEventListener("submit",async e=>{
+ e.preventDefault(); if(!currentUser)return;
+ const weight=Number($("weight").value), rate=Number($("rate").value), cost=Number($("cost").value||0);
+ const rec={customer:$("customer").value.trim(),date:$("date").value,item:$("item").value,weight,rate,costRate:cost,
+  total:weight*rate,totalCost:weight*cost,profit:(rate-cost)*weight,note:$("note").value.trim(),createdAt:Date.now()};
+ try{await addDoc(collection(db,"users",currentUser.uid,"entries"),rec);$("entryForm").reset();$("date").value=dateToday();$("cost").value="0";await loadRecords();}
+ catch(err){alert("सेव नहीं हुआ: "+err.message);}
+});
+function startOfWeek(s){let d=new Date(s+"T12:00:00");let day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d;}
+function selectedRecords(){
+ const mode=$("period").value, d=new Date(($("reportDate").value||dateToday())+"T12:00:00");
+ return records.filter(r=>{
+  const x=new Date(r.date+"T12:00:00");
+  if(mode==="all")return true;
+  if(mode==="day")return r.date===$("reportDate").value;
+  if(mode==="month")return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth();
+  if(mode==="year")return x.getFullYear()===d.getFullYear();
+  const a=startOfWeek($("reportDate").value||dateToday()), b=new Date(a);b.setDate(b.getDate()+7);
+  return x>=a&&x<b;
+ });
+}
+function render(){
+ const data=selectedRecords(), sum=(k)=>data.reduce((s,r)=>s+Number(r[k]||0),0);
+ $("sumWeight").textContent=sum("weight").toLocaleString("en-IN")+" kg";
+ $("sumSales").textContent=money(sum("total")); $("sumCost").textContent=money(sum("totalCost"));
+ $("sumProfit").textContent=money(sum("profit")); $("sumProfit").style.color=sum("profit")<0?"#b83333":"#176b45";
+ $("sumCount").textContent=data.length;
+ $("rows").innerHTML=data.length?data.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.customer)}</td><td>${esc(r.item)}</td><td>${r.weight} kg</td><td>${money(r.rate)}</td><td>${money(r.total)}</td><td>${money(r.totalCost)}</td><td>${money(r.profit)}</td><td>${esc(r.note||"")}</td><td><button class="danger" data-del="${r.id}" style="padding:6px 9px">Delete</button></td></tr>`).join(""):'<tr><td colspan="10">इस अवधि का कोई रिकॉर्ड नहीं है।</td></tr>';
+ $("rows").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("क्या यह रिकॉर्ड हटाना है?")){await deleteDoc(doc(db,"users",currentUser.uid,"entries",b.dataset.del));await loadRecords();}});
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("period").onchange=render; $("reportDate").onchange=render;
+function csvEscape(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+$("csvBtn").onclick=()=>{
+ const data=selectedRecords(), header=["Date","Customer","Item","Weight kg","Rate per kg","Total","Cost per kg","Total cost","Profit/Loss","Note"];
+ const lines=[header,...data.map(r=>[r.date,r.customer,r.item,r.weight,r.rate,r.total,r.costRate,r.totalCost,r.profit,r.note])].map(row=>row.map(csvEscape).join(","));
+ const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chopra-aata-chakki-report.csv";a.click();URL.revokeObjectURL(a.href);
+};
+$("emailBtn").onclick=()=>{
+ const data=selectedRecords(), sum=k=>data.reduce((s,r)=>s+Number(r[k]||0),0);
+ const body=`Chopra Aatta Chakki report\nPeriod: ${$("period").value}\nEntries: ${data.length}\nWeight: ${sum("weight")} kg\nSales: ${money(sum("total"))}\nCost: ${money(sum("totalCost"))}\nProfit/Loss: ${money(sum("profit"))}\n\nDetailed CSV ke liye website se CSV download karke Gmail mein attach karein.`;
+ location.href="mailto:?subject="+encodeURIComponent("Chopra Aatta Chakki Hisab Report")+"&body="+encodeURIComponent(body);
+};
+</script>
+</body></html>
